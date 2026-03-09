@@ -1,16 +1,19 @@
-from fastapi import FastAPI
-from app.backend.db import engine, Base
-from app.api import category, product
+from fastapi import FastAPI, status
 
-# Создание таблиц
-Base.metadata.create_all(bind=engine)
-
-app = FastAPI(title="FastAPI App")
-
-app.include_router(category.router)
-app.include_router(product.router)
+from app.api.category import router as category_router
+from app.api.product import router as product_router
 
 
-@app.get("/")
-async def root():
-    return {"message": "Welcome to FastAPI App"}
+app = FastAPI()
+
+
+@app.get("/", status_code=status.HTTP_200_OK)
+async def welcome() -> dict:
+    return {
+        "message": "Добро пожаловать в API Проект",
+        "docs": "/docs",
+        "redoc": "/redoc"
+    }
+
+app.include_router(category_router)
+app.include_router(product_router)
